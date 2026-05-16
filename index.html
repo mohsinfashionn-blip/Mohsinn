@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mohsin Fashion</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Poppins;
+}
+
+body{
+background:linear-gradient(135deg,#c9d6ff,#e2e2e2,#fbc2eb);
+min-height:100vh;
+}
+
+/* NAV */
+
+nav{
+padding:20px 8%;
+display:flex;
+justify-content:space-between;
+align-items:center;
+position:sticky;
+top:0;
+z-index:1000;
+background:rgba(255,255,255,0.15);
+backdrop-filter:blur(10px);
+}
+
+.logo{
+font-size:30px;
+font-weight:700;
+}
+
+.logo span{
+color:#ffe600;
+}
+
+/* HERO */
+
+.hero{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:60px 8%;
+flex-wrap:wrap;
+gap:30px;
+}
+
+.hero-text{
+max-width:600px;
+}
+
+.hero-text h1{
+font-size:55px;
+font-weight:800;
+line-height:1.2;
+}
+
+.hero-text h1 span{
+color:#ff3c78;
+}
+
+.hero-text p{
+margin-top:15px;
+font-size:18px;
+opacity:0.8;
+}
+
+.hero-box{
+width:280px;
+height:280px;
+background:rgba(255,255,255,0.25);
+border-radius:30px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:22px;
+font-weight:700;
+cursor:pointer;
+transition:0.3s;
+}
+
+.hero-box:hover{
+transform:scale(1.05);
+}
+
+/* BUTTON */
+
+.btn{
+padding:10px 20px;
+border:none;
+border-radius:20px;
+cursor:pointer;
+background:white;
+font-weight:600;
+margin:5px;
+}
+
+/* PRODUCTS */
+
+.products{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:20px;
+padding:40px 8%;
+}
+
+.product{
+background:rgba(255,255,255,0.25);
+padding:20px;
+border-radius:20px;
+text-align:center;
+}
+
+.product img{
+width:100%;
+height:220px;
+object-fit:cover;
+border-radius:15px;
+margin-bottom:10px;
+}
+
+/* ADMIN */
+
+.admin-box{
+margin:40px 8%;
+padding:20px;
+border-radius:20px;
+background:rgba(255,255,255,0.25);
+}
+
+input{
+width:100%;
+padding:12px;
+margin:8px 0;
+border:none;
+border-radius:10px;
+}
+
+.hidden{
+display:none;
+}
+
+/* ABOUT */
+
+.about{
+margin:40px 8%;
+padding:25px;
+border-radius:20px;
+background:rgba(255,255,255,0.25);
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- NAV -->
+
+<nav>
+<div class="logo">Mohsin <span>Fashion</span></div>
+</nav>
+
+<!-- HERO -->
+
+<div class="hero">
+
+<div class="hero-text">
+
+<h1>Style That Defines <span>You</span></h1>
+
+<p>
+Simple, comfortable everyday wear from Mohsin Fashion.
+</p>
+
+<button class="btn" onclick="showHome()">Home</button>
+
+<button class="btn" onclick="showNew()">New Arrivals</button>
+
+</div>
+
+<div class="hero-box" onclick="showNew()">
+New Arrivals
+</div>
+
+</div>
+
+<!-- HOME -->
+
+<div id="home" class="products"></div>
+
+<!-- NEW ARRIVALS -->
+
+<div id="new" class="products hidden"></div>
+
+<!-- ADMIN -->
+
+<div class="admin-box">
+
+<h2>Admin Panel</h2>
+
+<input type="password" id="pass" placeholder="Password">
+
+<button class="btn" onclick="login()">Login</button>
+
+<button class="btn hidden" id="logoutBtn" onclick="logout()">Logout</button>
+
+<div id="panel" class="hidden">
+
+<h3>Add Product</h3>
+
+<input id="name" placeholder="Product Name">
+
+<input id="price" placeholder="Price">
+
+<input id="stock" placeholder="Stock">
+
+<input type="file" id="img" accept="image/*">
+
+<button class="btn" onclick="addProduct()">
+Add Product
+</button>
+
+<button class="btn" onclick="saveData()">
+Save Products
+</button>
+
+</div>
+
+</div>
+
+<!-- ABOUT -->
+
+<div class="about">
+
+<h2>About Mohsin Fashion</h2>
+
+<p>
+Mohsin Fashion is a simple and modern clothing store focused on daily wear fashion.
+We provide comfortable, stylish, and affordable clothing for everyone.
+</p>
+
+</div>
+
+<script>
+
+/* PASSWORD */
+
+const adminPassword = "J@v33d@20";
+
+let isAdmin = false;
+
+/* DATA */
+
+let home = [];
+
+let newArrivals = [];
+
+/* DEFAULT PRODUCTS */
+
+const defaultHome = [
+{
+name:"Dress",
+price:1200,
+stock:"Available",
+img:"https://images.unsplash.com/photo-1496747611176-843222e1e57c"
+},
+{
+name:"Bag",
+price:900,
+stock:"Available",
+img:"https://images.unsplash.com/photo-1584917865442-de89df76afd3"
+}
+];
+
+/* PAGE SWITCH */
+
+function showHome(){
+
+document.getElementById("home").classList.remove("hidden");
+
+document.getElementById("new").classList.add("hidden");
+
+renderHome();
+
+}
+
+function showNew(){
+
+document.getElementById("home").classList.add("hidden");
+
+document.getElementById("new").classList.remove("hidden");
+
+renderNew();
+
+}
+
+/* IMAGE READER */
+
+function readImage(file, callback){
+
+let reader = new FileReader();
+
+reader.onload = function(e){
+
+callback(e.target.result);
+
+};
+
+reader.readAsDataURL(file);
+
+}
+
+/* RENDER HOME */
+
+function renderHome(){
+
+let html = "";
+
+home.forEach((p,i)=>{
+
+html += `
+<div class="product">
+
+<img src="${p.img}">
+
+<h3>${p.name}</h3>
+
+<p>₹${p.price}</p>
+
+<p>${p.stock}</p>
+
+<button class="btn" onclick="order('${p.name}')">
+WhatsApp
+</button>
+
+${isAdmin ? `
+
+<button class="btn"
+style="background:red;color:white;"
+onclick="removeHome(${i})">
+Remove
+</button>
+
+<button class="btn"
+style="background:green;color:white;"
+onclick="moveToNew(${i})">
+To New
+</button>
+
+` : ""}
+
+</div>
+`;
+
+});
+
+document.getElementById("home").innerHTML = html;
+
+}
+
+/* RENDER NEW */
+
+function renderNew(){
+
+let html = "";
+
+newArrivals.forEach((p,i)=>{
+
+html += `
+<div class="product">
+
+<img src="${p.img}">
+
+<h3>${p.name}</h3>
+
+<p>₹${p.price}</p>
+
+<p>${p.stock}</p>
+
+<button class="btn" onclick="order('${p.name}')">
+WhatsApp
+</button>
+
+${isAdmin ? `
+
+<button class="btn"
+style="background:red;color:white;"
+onclick="removeNew(${i})">
+Remove
+</button>
+
+<button class="btn"
+style="background:orange;color:white;"
+onclick="moveToHome(${i})">
+To Home
+</button>
+
+` : ""}
+
+</div>
+`;
+
+});
+
+document.getElementById("new").innerHTML = html;
+
+}
+
+/* MOVE */
+
+function moveToNew(i){
+
+newArrivals.push(home[i]);
+
+home.splice(i,1);
+
+saveData();
+
+renderHome();
+
+renderNew();
+
+}
+
+function moveToHome(i){
+
+home.push(newArrivals[i]);
+
+newArrivals.splice(i,1);
+
+saveData();
+
+renderHome();
+
+renderNew();
+
+}
+
+/* REMOVE */
+
+function removeHome(i){
+
+home.splice(i,1);
+
+saveData();
+
+renderHome();
+
+}
+
+function removeNew(i){
+
+newArrivals.splice(i,1);
+
+saveData();
+
+renderNew();
+
+}
+
+/* WHATSAPP */
+
+function order(name){
+
+window.open(
+"https://wa.me/918121969815?text=I want "+name
+);
+
+}
+
+/* LOGIN */
+
+function login(){
+
+if(document.getElementById("pass").value === adminPassword){
+
+isAdmin = true;
+
+document.getElementById("panel").classList.remove("hidden");
+
+document.getElementById("logoutBtn").classList.remove("hidden");
+
+renderHome();
+
+renderNew();
+
+alert("Admin Login Success");
+
+}else{
+
+alert("Wrong Password");
+
+}
+
+}
+
+/* LOGOUT */
+
+function logout(){
+
+isAdmin = false;
+
+document.getElementById("panel").classList.add("hidden");
+
+document.getElementById("logoutBtn").classList.add("hidden");
+
+renderHome();
+
+renderNew();
+
+}
+
+/* ADD PRODUCT */
+
+function addProduct(){
+
+let name = document.getElementById("name").value;
+
+let price = document.getElementById("price").value;
+
+let stock = document.getElementById("stock").value;
+
+let file = document.getElementById("img").files[0];
+
+function add(img){
+
+home.push({
+name,
+price,
+stock,
+img
+});
+
+saveData();
+
+renderHome();
+
+}
+
+/* IMAGE */
+
+if(file){
+
+readImage(file, add);
+
+}else{
+
+add("https://images.unsplash.com/photo-1496747611176-843222e1e57c");
+
+}
+
+}
+
+/* SAVE */
+
+function saveData(){
+
+localStorage.setItem(
+"homeProducts",
+JSON.stringify(home)
+);
+
+localStorage.setItem(
+"newProducts",
+JSON.stringify(newArrivals)
+);
+
+alert("Products Saved Successfully");
+
+}
+
+/* LOAD */
+
+function loadData(){
+
+let savedHome = localStorage.getItem("homeProducts");
+
+let savedNew = localStorage.getItem("newProducts");
+
+if(savedHome){
+
+home = JSON.parse(savedHome);
+
+}else{
+
+home = defaultHome;
+
+}
+
+if(savedNew){
+
+newArrivals = JSON.parse(savedNew);
+
+}
+
+renderHome();
+
+renderNew();
+
+}
+
+/* START */
+
+loadData();
+
+</script>
+
+</body>
+</html>
